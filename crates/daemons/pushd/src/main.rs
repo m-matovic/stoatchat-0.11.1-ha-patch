@@ -55,13 +55,19 @@ async fn main() {
 
     let config = config().await;
 
+    let mut arguments = FieldTable::new();
+    arguments.insert(
+        "x-queue-type".try_into().unwrap(),
+        "quorum".into()
+    );
+
     // inbound: generic
     connections.push(
         make_queue_and_consume(
             &config,
             &config.pushd.generic_queue,
             config.pushd.get_generic_routing_key().as_str(),
-            None,
+            Some(arguments.clone()),
             GenericConsumer::new(db.clone(), authifier.clone()),
         )
         .await,
@@ -73,7 +79,7 @@ async fn main() {
             &config,
             &config.pushd.message_queue,
             config.pushd.get_message_routing_key().as_str(),
-            None,
+            Some(arguments.clone()),
             MessageConsumer::new(db.clone(), authifier.clone()),
         )
         .await,
@@ -85,7 +91,7 @@ async fn main() {
             &config,
             &config.pushd.fr_received_queue,
             config.pushd.get_fr_received_routing_key().as_str(),
-            None,
+            Some(arguments.clone()),
             FRReceivedConsumer::new(db.clone(), authifier.clone()),
         )
         .await,
@@ -97,7 +103,7 @@ async fn main() {
             &config,
             &config.pushd.fr_accepted_queue,
             config.pushd.get_fr_accepted_routing_key().as_str(),
-            None,
+            Some(arguments.clone()),
             FRAcceptedConsumer::new(db.clone(), authifier.clone()),
         )
         .await,
@@ -109,7 +115,7 @@ async fn main() {
             &config,
             &config.pushd.mass_mention_queue,
             config.pushd.get_mass_mention_routing_key().as_str(),
-            None,
+            Some(arguments.clone()),
             MassMessageConsumer::new(db.clone(), authifier.clone()),
         )
         .await,
@@ -121,7 +127,7 @@ async fn main() {
             &config,
             &config.pushd.dm_call_queue,
             config.pushd.get_dm_call_routing_key().as_str(),
-            None,
+            Some(arguments.clone()),
             DmCallConsumer::new(db.clone(), authifier.clone()),
         )
         .await,
@@ -133,7 +139,7 @@ async fn main() {
                 &config,
                 &config.pushd.apn.queue,
                 &config.pushd.apn.queue,
-                None,
+                Some(arguments.clone()),
                 ApnsOutboundConsumer::new(db.clone()).await.unwrap(),
             )
             .await,
@@ -141,6 +147,10 @@ async fn main() {
 
         let mut table = FieldTable::new();
         table.insert("x-message-deduplication".try_into().unwrap(), "true".into());
+        table.insert(
+            "x-queue-type".try_into().unwrap(),
+            "quorum".into()
+        );
 
         connections.push(
             make_queue_and_consume(
@@ -160,7 +170,7 @@ async fn main() {
                 &config,
                 &config.pushd.fcm.queue,
                 &config.pushd.fcm.queue,
-                None,
+                Some(arguments.clone()),
                 FcmOutboundConsumer::new(db.clone()).await.unwrap(),
             )
             .await,
@@ -173,7 +183,7 @@ async fn main() {
                 &config,
                 &config.pushd.vapid.queue,
                 &config.pushd.vapid.queue,
-                None,
+                Some(arguments.clone()),
                 VapidOutboundConsumer::new(db.clone()).await.unwrap(),
             )
             .await,

@@ -8,7 +8,11 @@ RUN apt-get update && \
     apt-get install -y \
     make \
     pkg-config \
+    git \
+    ca-certificates \
     libssl-dev
+
+ENV CARGO_NET_GIT_FETCH_WITH_CLI=true
 COPY scripts/build-image-layer.sh /tmp/
 
 # Build all dependencies
